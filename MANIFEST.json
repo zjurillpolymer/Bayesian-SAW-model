@@ -1,0 +1,32 @@
+﻿{
+    "package":  "polymer_workflow",
+    "version":  "0.1.0",
+    "description":  "Chemistry-free reference workflow: backbone sampling -\u003e side-chain SAW -\u003e contact J / repulsion q -\u003e Bayesian reweighting -\u003e arm-level DAG",
+    "date":  "2026-12-26",
+    "dependencies":  [
+                         "numpy\u003e=1.23"
+                     ],
+    "python":  "\u003e=3.9",
+    "tests":  "python -m unittest discover -s tests -v",
+    "test_status":  "6 tests OK",
+    "example":  "python examples/toy_pipeline.py",
+    "example_output":  "closed=18.255%, extended=81.745% (TOY synthetic, not production)",
+    "files":  {
+                  "tests/test_output.log":  "0ca5eb16b16de807a6d518abeb9a2352a17e121519c69c1e6abece2c636641d7",
+                  "examples/toy_pipeline.py":  "690658bec97fcca4758464a26e5e37f9f30efac9df22f91a026949f375bc8e30",
+                  "polymer_workflow/dag.py":  "9332744aedc4f7425a62a00f022ae81085922f32b0b2b1204dd2e4dca8f38bde",
+                  "README.md":  "1e8a339149de6ba8e756d120a9da36220d431e51f6cda7df9235f232929fdd1f",
+                  "polymer_workflow/pipeline.py":  "3e0b2fb217e649f17004dac7ab7ca293a7e87e10db34be3fc4947b758530fcd3",
+                  "polymer_workflow/bayes.py":  "a3961bae3a75195aa3d5bc030d9556095cb27d2d81c8387f248eeb510b49f652",
+                  "pyproject.toml":  "5feb51bd729f824bd26b201d12272ec2dfb784564b878bc83756c2b83bcffcea",
+                  "polymer_workflow/backbone.py":  "dd07c7df813bdcd5d53aa63242dcb81ddbfdd477eb88299c2d0ba399f278e75a",
+                  "examples/toy_results.npz":  "ea99760a7956c89d6fde9fbc3f40deecd5457dd383e3e8d67a92f82214c866f1",
+                  "polymer_workflow/repulsion.py":  "22d5e0870d8e578d9577fc27c66063fb35a2bfefee25e064225dcaef5e33cf7b",
+                  "tests/test_pipeline.py":  "621375de62b4149210337ddf6b086a84141c6ce1b4bb102dcadf82c315e5ce14",
+                  "polymer_workflow/__init__.py":  "879c3c7e14da64bced854539b3c3c9490aff0408441f1995cd82b67564a0e94c",
+                  "polymer_workflow/sidechain.py":  "0c7ce8e364201adb0290ff586007a6465804838e8b809e07c44dd1f755932f3f",
+                  "requirements.txt":  "160fed6c8729d47bc2bbe7bce0518c27451f9ca8b46023ac3b6860d6696ca73f",
+                  "polymer_workflow/contact.py":  "cf53926d5765ff31eaf775784cfc9f94b1d4e0cac4ff873cc7b4a34a5a6ec659",
+                  "examples/toy_output.log":  "aa36eecadaa1b5a4ff3e0c206431a941d1271d0ac6abc372ebb326320d65c85b"
+              }
+}

@@ -1,0 +1,11 @@
+test_effective_L_fallback (test_pipeline.WorkflowTests.test_effective_L_fallback) ... ok
+test_posterior_and_ESS (test_pipeline.WorkflowTests.test_posterior_and_ESS) ... ok
+test_sampler_shapes_and_hardcore (test_pipeline.WorkflowTests.test_sampler_shapes_and_hardcore) ... ok
+test_stratified_prior_is_per_conformer (test_pipeline.WorkflowTests.test_stratified_prior_is_per_conformer) ... ok
+test_tiny_end_to_end (test_pipeline.WorkflowTests.test_tiny_end_to_end) ... ok
+test_two_step_dag (test_pipeline.WorkflowTests.test_two_step_dag) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.125s
+
+OK

@@ -1,0 +1,14 @@
+backbone coords shape : (140, 10, 3)
+sidechain library     : (256, 5, 3)
+site anchors at       : [0, 3, 6, 9]
+J shape               : (3, 140)
+J (P x N) row means   : [0.0194, 0.0198, 0.0628]
+q finite fraction     : 0.6619
+q finite median/mean  : (0.25, 0.3148)
+first-bridge Z        : 0.007195
+posterior ESS         : 31.52 of 140
+event rates close/ext : [0.0041, 0.0186]
+branch prob close/ext : [0.1825, 0.8175]
+mass fractions        : {'closed': 18.255, 'extended': 81.745}
+unknown/stalled       : 0.0 0.0
+saved toy_results.npz
