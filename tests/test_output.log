@@ -1,11 +1,32 @@
-test_effective_L_fallback (test_pipeline.WorkflowTests.test_effective_L_fallback) ... ok
-test_posterior_and_ESS (test_pipeline.WorkflowTests.test_posterior_and_ESS) ... ok
-test_sampler_shapes_and_hardcore (test_pipeline.WorkflowTests.test_sampler_shapes_and_hardcore) ... ok
-test_stratified_prior_is_per_conformer (test_pipeline.WorkflowTests.test_stratified_prior_is_per_conformer) ... ok
-test_tiny_end_to_end (test_pipeline.WorkflowTests.test_tiny_end_to_end) ... ok
-test_two_step_dag (test_pipeline.WorkflowTests.test_two_step_dag) ... ok
+test_backbone_sampler_reproducible (test_backbone.BackboneTests.test_backbone_sampler_reproducible) ... ok
+test_ensemble_rejects_bad_priors_or_anchors (test_backbone.BackboneTests.test_ensemble_rejects_bad_priors_or_anchors) ... ok
+test_freely_jointed_bond_length_and_hard_core (test_backbone.BackboneTests.test_freely_jointed_bond_length_and_hard_core) ... ok
+test_stratified_prior_is_per_conformer_and_matches_seen (test_backbone.BackboneTests.test_stratified_prior_is_per_conformer_and_matches_seen) ... ok
+test_uniform_ensemble_contract (test_backbone.BackboneTests.test_uniform_ensemble_contract) ... ok
+test_effective_L_fallback_and_zero (test_bayes_dag.BayesDagTests.test_effective_L_fallback_and_zero) ... ok
+test_ess_gate_moves_probability_to_unknown_with_mass_conservation (test_bayes_dag.BayesDagTests.test_ess_gate_moves_probability_to_unknown_with_mass_conservation) ... ok
+test_invalid_dag_structure_is_rejected (test_bayes_dag.BayesDagTests.test_invalid_dag_structure_is_rejected) ... ok
+test_posterior_evidence_normalization_and_ESS (test_bayes_dag.BayesDagTests.test_posterior_evidence_normalization_and_ESS) ... ok
+test_state_rates_with_multiple_assignments_matches_explicit_sum (test_bayes_dag.BayesDagTests.test_state_rates_with_multiple_assignments_matches_explicit_sum) ... ok
+test_two_step_dag_exact_mass_and_branch_probability (test_bayes_dag.BayesDagTests.test_two_step_dag_exact_mass_and_branch_probability) ... ok
+test_zero_total_after_first_bridge_is_stalled (test_bayes_dag.BayesDagTests.test_zero_total_after_first_bridge_is_stalled) ... ok
+test_clearance_counts_bounds_and_q_ratio (test_contact_repulsion.ContactRepulsionTests.test_clearance_counts_bounds_and_q_ratio) ... ok
+test_contact_but_all_blocked_has_q_zero_not_nan (test_contact_repulsion.ContactRepulsionTests.test_contact_but_all_blocked_has_q_zero_not_nan) ... ok
+test_contact_matrix_bounds_and_seed_reproducibility (test_contact_repulsion.ContactRepulsionTests.test_contact_matrix_bounds_and_seed_reproducibility) ... ok
+test_sequential_clearance_mask_topology_exemption (test_contact_repulsion.ContactRepulsionTests.test_sequential_clearance_mask_topology_exemption) ... ok
+test_trivial_contact_probability_is_one_or_zero (test_contact_repulsion.ContactRepulsionTests.test_trivial_contact_probability_is_one_or_zero) ... ok
+test_zero_contact_q_is_nan_and_L_falls_back_to_J (test_contact_repulsion.ContactRepulsionTests.test_zero_contact_q_is_nan_and_L_falls_back_to_J) ... ok
+test_branch_probabilities_used_by_pipeline_match_state_rates (test_pipeline.PipelineIntegrationTests.test_branch_probabilities_used_by_pipeline_match_state_rates) ... ok
+test_first_bridge_posterior_returned_matches_definition (test_pipeline.PipelineIntegrationTests.test_first_bridge_posterior_returned_matches_definition) ... ok
+test_pipeline_is_reproducible_with_same_seed (test_pipeline.PipelineIntegrationTests.test_pipeline_is_reproducible_with_same_seed) ... ok
+test_tiny_end_to_end_shapes_bounds_and_conservation (test_pipeline.PipelineIntegrationTests.test_tiny_end_to_end_shapes_bounds_and_conservation) ... ok
+test_placement_pins_anchor_bead_to_site (test_sidechain.SidechainTests.test_placement_pins_anchor_bead_to_site) ... ok
+test_rotations_are_proper_orthogonal (test_sidechain.SidechainTests.test_rotations_are_proper_orthogonal) ... ok
+test_saw_geometry_fixed_bonds_and_hard_core (test_sidechain.SidechainTests.test_saw_geometry_fixed_bonds_and_hard_core) ... ok
+test_saw_sampler_reproducible (test_sidechain.SidechainTests.test_saw_sampler_reproducible) ... ok
+test_terminal_midpoint_definition (test_sidechain.SidechainTests.test_terminal_midpoint_definition) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.125s
+Ran 27 tests in 0.185s
 
 OK

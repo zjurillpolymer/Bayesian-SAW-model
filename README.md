@@ -35,6 +35,16 @@ python -m unittest discover -s tests -v
 
 `examples/toy_pipeline.py` writes `examples/toy_results.npz` with J, q, L, n_contact/n_clear and the first-bridge posterior. `examples/toy_output.log` and `tests/test_output.log` are the verification records shipped with the package.
 
+### Tests
+
+The package ships a **27-test** stage-by-stage suite (see [`tests/README.md`](tests/README.md)) covering geometry/contract checks, kernel bounds and fallback semantics, Bayesian evidence and ESS identities, exact DAG branching, mass conservation and reproducibility:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same suite on Python 3.10 and 3.12 for every push (`.github/workflows/tests.yml`).
+
 ## Layout
 
 ```
@@ -47,7 +57,8 @@ polymer_workflow/
   dag.py         Event, Assignment, State, ReactionDAG, propagate
   pipeline.py    run_pipeline (connects all stages, two independent RNG streams)
 examples/toy_pipeline.py
-tests/test_pipeline.py
+tests/test_{backbone,sidechain,contact_repulsion,bayes_dag,pipeline}.py
+tests/README.md
 ```
 
 ## Stage-by-stage guide
@@ -175,7 +186,7 @@ out = run_pipeline(backbone, library, site_pairs, dag,
 
 ## Included / not included
 
-Included: staged functions, array conventions, implementations of sampling / Bayesian reweighting / DAG propagation with explicit mathematics, an end-to-end toy example and 6 unit tests.  
+Included: staged functions, array conventions, implementations of sampling / Bayesian reweighting / DAG propagation with explicit mathematics, an end-to-end toy example and a 27-test stage-by-stage suite (plus CI).  
 Not included: real molecular chemistry, chemical force-field parameters, production-scale atomistic / SAW free-chain generators, a precomputed orientation-averaged 4D J table, the full symmetry group / assignment enumeration of a real multi-arm network, or any fit or numeric result of a particular production project. Those are domain parameters/data, not the workflow itself.
 
 For production scale, only three substitutions are normally needed: (i) the backbone proposal/density profiles; (ii) the side-chain local library and orientations; (iii) the J/q estimators (precomputed interpolation table or high-statistics T). The `BackboneEnsemble` and `SidechainLibrary` interfaces, the `(P,N)` array convention, and the Bayesian/DAG propagation formulas remain unchanged.

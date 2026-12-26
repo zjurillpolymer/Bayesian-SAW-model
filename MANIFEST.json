@@ -8,15 +8,16 @@
                      ],
     "python":  "\u003e=3.9",
     "tests":  "python -m unittest discover -s tests -v",
-    "test_status":  "6 tests OK",
+    "test_status":  "27 tests OK",
     "example":  "python examples/toy_pipeline.py",
     "example_output":  "closed=18.255%, extended=81.745% (TOY synthetic, not production)",
     "files":  {
                   ".gitignore":  "a72ae49e8033e2cdd1654e20334bf5cfc4c6f410fdfb2de650893a1ca4283ff8",
                   "pyproject.toml":  "37bee68fb16fc29c4d7d9ae99a8338cd589c0dc3f2a1f89e4983ea39737be13e",
-                  "README.md":  "b7baa99f622f79a91d835d80cdfc39634681d2040e447eea4a901336d6b38067",
-                  "README.zh.md":  "35e10c062cc3b5eeafaee0afcab8edc6fbd752bd45b69b314141d666fd933f89",
+                  "README.md":  "651382f2de6657825a3e04253e234ab119bb1df71b0f620faf007502fcec0754",
+                  "README.zh.md":  "5eab622e504f37c3883288a8f7b527098431d0030d2ae58333da51826fdb3cae",
                   "requirements.txt":  "160fed6c8729d47bc2bbe7bce0518c27451f9ca8b46023ac3b6860d6696ca73f",
+                  ".github/workflows/tests.yml":  "a0435630508099f877d109df688f0f40c2d54e6e5cfefdea7e7653b29aced959",
                   "examples/toy_output.log":  "aa36eecadaa1b5a4ff3e0c206431a941d1271d0ac6abc372ebb326320d65c85b",
                   "examples/toy_pipeline.py":  "690658bec97fcca4758464a26e5e37f9f30efac9df22f91a026949f375bc8e30",
                   "examples/toy_results.npz":  "ea99760a7956c89d6fde9fbc3f40deecd5457dd383e3e8d67a92f82214c866f1",
@@ -28,11 +29,24 @@
                   "polymer_workflow/repulsion.py":  "22d5e0870d8e578d9577fc27c66063fb35a2bfefee25e064225dcaef5e33cf7b",
                   "polymer_workflow/sidechain.py":  "0c7ce8e364201adb0290ff586007a6465804838e8b809e07c44dd1f755932f3f",
                   "polymer_workflow/__init__.py":  "879c3c7e14da64bced854539b3c3c9490aff0408441f1995cd82b67564a0e94c",
-                  "tests/test_output.log":  "0ca5eb16b16de807a6d518abeb9a2352a17e121519c69c1e6abece2c636641d7",
-                  "tests/test_pipeline.py":  "621375de62b4149210337ddf6b086a84141c6ce1b4bb102dcadf82c315e5ce14"
+                  "tests/README.md":  "bbbe4d37f6bc09e4ad27f36e0d93bc2ddc56994350dbf745ab46c25bfb59d4d3",
+                  "tests/test_backbone.py":  "ea55fbc1f5cfbcc525b4365e4892f0c0aa859b92b431211f87c1069846d95f8e",
+                  "tests/test_bayes_dag.py":  "439547a82c1e5a3ed870641ff9ec29ee97af751625fe8d7112e731f394abbc96",
+                  "tests/test_contact_repulsion.py":  "f97b7819f61241f15f8a51fbcb30fd5fdd1e5dce264ec9a2e65e1b4ddc69fc70",
+                  "tests/test_output.log":  "aff5fee46a8f5c2246df5710a107cef3405c1ed5183dd4e00159ba21557270da",
+                  "tests/test_pipeline.py":  "cce6a32c6188934622629e0856d3535a1e46bfe1925a79911b2224021a6b5b1d",
+                  "tests/test_sidechain.py":  "1c1e99dda11d25e4a7912e70136d16da51cdab98528045015290c436c02df98e"
               },
     "readme_languages":  [
                              "English: README.md",
                              "中文: README.zh.md"
-                         ]
+                         ],
+    "test_files":  [
+                       "tests/test_backbone.py",
+                       "tests/test_sidechain.py",
+                       "tests/test_contact_repulsion.py",
+                       "tests/test_bayes_dag.py",
+                       "tests/test_pipeline.py",
+                       "tests/README.md"
+                   ]
 }

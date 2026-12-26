@@ -35,6 +35,16 @@ python -m unittest discover -s tests -v
 
 `examples/toy_pipeline.py` 会生成 `examples/toy_results.npz`，包括J、q、L、n_contact/n_clear与首桥后验；日志`examples/toy_output.log`与测试`tests/test_output.log`是本包交付时的验证记录。
 
+### 测试
+
+包内附 **27项** 分阶段测试（说明见 [`tests/README.md`](tests/README.md)），覆盖几何/数据契约、核的范围与fallback语义、贝叶斯证据/ESS恒等式、DAG精确分支、质量守恒与可复现性：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions在每次push时用Python 3.10与3.12运行同一套测试（`.github/workflows/tests.yml`）。
+
 ## 包结构
 
 ```
@@ -47,7 +57,8 @@ polymer_workflow/
   dag.py         Event, Assignment, State, ReactionDAG, propagate
   pipeline.py    run_pipeline（串起全流程、两路独立RNG）
 examples/toy_pipeline.py
-tests/test_pipeline.py
+tests/test_{backbone,sidechain,contact_repulsion,bayes_dag,pipeline}.py
+tests/README.md
 ```
 
 ## 各阶段怎么用
@@ -175,7 +186,7 @@ out = run_pipeline(backbone, library, site_pairs, dag,
 
 ## 本包包含/不包含
 
-包含：阶段化函数、数据约定、带明确数学意义的采样/贝叶斯/DAG实现、玩具端到端例子和6个单元测试。  
+包含：阶段化函数、数据约定、带明确数学意义的采样/贝叶斯/DAG实现、玩具端到端例子和27项分阶段测试（含CI）。  
 不包含：真实分子化学、化学力场参数、真实SAW自由链的生产级生成器/原子坐标、预计算4D twist-average表、真实多臂位点对称群/assignments枚举、拟合到实验产率或本项目的具体数值。这些都属于“领域参数/数据”，不是主流程骨架。
 
 需要换成生产规模时，建议只替换三处：①后验骨架profiles/proposal采样器；②侧链局部库与取向；③J/q估计器（可用预计算插值表或高统计T）。`BackboneEnsemble`、`SidechainLibrary`、`(P,N)`数组约定，以及`bayes.py`/`dag.py`的传播公式保持不变。
