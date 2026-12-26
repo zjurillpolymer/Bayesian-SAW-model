@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "polymer-workflow"
 version = "0.1.0"
 description = "Chemistry-free reference workflow: backbone sampling, side-chain SAW, contact/repulsion kernels, Bayesian reweighting and arm-level DAG propagation"
+readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.23"]
 

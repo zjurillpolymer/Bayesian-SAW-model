@@ -1,39 +1,41 @@
-# polymer_workflow：聚合物网络主流程的通用参考实现
+# polymer_workflow: a chemistry-free reference implementation of the polymer-network workflow
 
-这是一个**与具体分子无关**的最小可运行代码包，把生产分析里的主流程按阶段拆开：
+**English** | [中文](README.zh.md)
+
+This is a small runnable package that separates the main production workflow into stages, without tying the core code to any particular molecule:
 
 ```
-骨架采样（含hard-core/可选分层prior）
-   ↓
-侧链采样（固定键长/键角的freely-rotating SAW、链内排斥、末端中点）
-   ↓
-接触核 J（末端中点距离 ≤ r_c 的Monte-Carlo概率）
-   ↓
-骨架排斥 q（接触条件下侧链非锚点珠不撞骨架；n_contact=0→NaN）
-   ↓
-有效核 L=Jq（q为NaN时fallback1，即保留J）
-   ↓
-贝叶斯逐状态重加权 + 臂级DAG传播
+backbone sampling (hard-core acceptance + optional stratified prior)
+        ↓
+side-chain sampling (fixed-bond fixed-angle freely rotating SAW; intra-chain exclusion; terminal midpoint)
+        ↓
+contact kernel J (Monte-Carlo probability that terminal midpoints are within r_c)
+        ↓
+scaffold repulsion q (conditional on contact: no non-anchor side-chain bead clashes with scaffold; n_contact=0 → NaN)
+        ↓
+effective kernel L = Jq (q=NaN falls back to qhat=1, i.e. keep J)
+        ↓
+Bayesian per-state reweighting + arm-level DAG propagation
 ```
 
-本包是**流程/数学结构抽象**，不是化学生产模型。它不含具体元素、分子名、化学力场、分子专属拓扑或实测产率；这些在具体生产项目里作为参数/数据替换即可。包内的默认例子是纯合成玩具，运行的数值**不是**生产结果。
+The package abstracts the **workflow and its mathematics**, not a chemical production model. It contains no element-specific force field, molecule names, molecule-specific topology or experimental yield fit. Those are parameters/data to be supplied by a concrete production project. The built-in example is a purely synthetic toy: its numbers are **not** production results.
 
-## 安装/运行
+## Quick start
 
-只依赖 NumPy（Python ≥3.9）。
+Only NumPy is required (Python ≥3.9).
 
 ```bash
-# 不需要安装也可直接跑：让当前目录包含 polymer_workflow/
+# Run directly from the directory containing polymer_workflow/
 python examples/toy_pipeline.py
 
-# 或安装为本地包
+# Or install locally
 python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-`examples/toy_pipeline.py` 会生成 `examples/toy_results.npz`，包括J、q、L、n_contact/n_clear与首桥后验；日志`examples/toy_output.log`与测试`tests/test_output.log`是本包交付时的验证记录。
+`examples/toy_pipeline.py` writes `examples/toy_results.npz` with J, q, L, n_contact/n_clear and the first-bridge posterior. `examples/toy_output.log` and `tests/test_output.log` are the verification records shipped with the package.
 
-## 包结构
+## Layout
 
 ```
 polymer_workflow/
@@ -43,22 +45,22 @@ polymer_workflow/
   repulsion.py   sequential_clearance_mask; estimate_clearance_q → q,n_contact,n_clear
   bayes.py       effective_L; posterior_after_bridge; state_rates
   dag.py         Event, Assignment, State, ReactionDAG, propagate
-  pipeline.py    run_pipeline（串起全流程、两路独立RNG）
+  pipeline.py    run_pipeline (connects all stages, two independent RNG streams)
 examples/toy_pipeline.py
 tests/test_pipeline.py
 ```
 
-## 各阶段怎么用
+## Stage-by-stage guide
 
-### 1. 骨架采样 `backbone.py`
+### 1. Backbone sampling (`backbone.py`)
 
-`BackboneEnsemble`是所有下游共用的数据接口：
+`BackboneEnsemble` is the data contract shared by all downstream stages:
 
-- `coords`：`(N,B,3)`，N个独立骨架构象、B个骨架位点/原子坐标（nm）；
-- `anchor_indices`：`(S,)`，哪些骨架位置是侧链接枝锚点；
-- `.anchors`：`(N,S,3)`，锚点坐标；`.prior`：`(N,)`先验概率，归一化到1。
+- `coords`: `(N,B,3)` — N independent backbone conformers, B backbone sites/atoms (nm);
+- `anchor_indices`: `(S,)` — which backbone positions are side-chain graft anchors;
+- `.anchors`: `(N,S,3)` — anchor coordinates; `.prior`: `(N,)` — prior probability normalized to 1.
 
-自带两个化学自由的示例采样器：
+Two chemistry-free example samplers are included:
 
 ```python
 rng = np.random.default_rng(seed)
@@ -68,26 +70,26 @@ bb = sample_uniform_backbone(n_conformers=140, n_beads=10,
                              bond_length=0.62, hard_core=0.30)
 ```
 
-- `sample_freely_jointed_backbone`：固定键长的自由连接链；非键合（index差≥2）珠对距离小于`hard_core`即拒绝，是“local proposal × hard-core indicator”的通用替身。
-- `stratified_backbone_prior(quotas, edges, ...)`：按指定锚点对的距离分箱，每箱保留固定配额；**prior是原始proposal在各箱的出现概率（seen/seen.sum）**，不是等量保留后的均匀权重。这对应生产里的分层采样加权。
+- `sample_freely_jointed_backbone`: fixed-bond-length freely jointed chains; a conformer is rejected if any nonbonded bead pair (index gap ≥2) is closer than `hard_core`. This is the generic stand-in for "local proposal × hard-core indicator".
+- `stratified_backbone_prior(quotas, edges, ...)`: bins proposals by a chosen anchor-pair distance and keeps a fixed quota per bin. **The prior is the raw proposal mass in each bin (`seen/seen.sum`), not a uniform weight over the retained library.** This is the generic counterpart of stratified sampling in production.
 
-生产替换点：把proposal换成任意局部构象生成器/局部转子模型，再保留同样的hard-core接受准则与`BackboneEnsemble`接口即可。
+To productionize: replace the proposal with any local conformer generator / local rotor model, keep the same hard-core acceptance rule and the `BackboneEnsemble` interface.
 
-### 2. 侧链采样 `sidechain.py`
+### 2. Side-chain sampling (`sidechain.py`)
 
 ```python
 lib = sample_saw_chains(n_chains=256, n_beads=5, rng=rng,
                         bond_length=0.36, turn_angle_deg=110.0, hard_core=0.28)
 ```
 
-- `SidechainLibrary.local`：`(M,L,3)`，局部graft坐标系，**第0珠即锚点在原点**；每个侧链固定键长、固定turn angle、均匀扭转；链内非相邻珠（index差≥2）距离不得小于`hard_core`。
-- `library.terminal_midpoints()`：最后两珠的中点`(M,3)`，供乙烯基类双键中点接触的通用定义。
-- `random_rotations(n,rng)`：Haar均匀SO(3)旋转矩阵；`placed_sidechains(library,anchors,rng)`：抽库成员+随机旋转并放到锚点上。
-- 本API里接触候选链对是**以各向同性随机旋转**放置的；如果保留接枝取向，替换为位点局部frame/取向权重即可，下游只吃放置后的坐标。
+- `SidechainLibrary.local`: `(M,L,3)` in a local graft frame; **bead 0 is the anchor at the origin**. Each chain has fixed bond lengths, a fixed turning angle, uniform torsions, and excluded volume between non-adjacent beads (index gap ≥2, distance ≥ `hard_core`).
+- `library.terminal_midpoints()`: midpoint of the last two beads `(M,3)`, the generic analogue of a terminal C=C midpoint contact.
+- `random_rotations(n,rng)`: Haar-uniform SO(3) matrices; `placed_sidechains(library,anchors,rng)`: draws library members, rotates them randomly and translates them to anchors.
+- In this API, candidate chain pairs are placed with **isotropic random rotations**. To retain graft orientation, replace this by site-local frames / orientation weights; downstream stages only consume the placed coordinates.
 
-生产替换点：把`SidechainLibrary.local`直接换成真实SAW自由链库（2048条/种子等只是样本量设置，不是本包参数），保持`local`的形状/锚点约定。若用预先平均好的4D J表，则直接替换`estimate_contact_matrix`的输出，J形状`(P,N)`不变。
+To productionize: replace `SidechainLibrary.local` with the actual SAW free-chain library (e.g. 2048 chains/seed is just a sample-size choice, not a package constant); keep the `local` shape and anchor convention. If a precomputed orientation-twist-averaged 4D J table is used, simply replace the output of `estimate_contact_matrix`; the convention `J.shape == (P,N)` is unchanged.
 
-### 3. 接触核 J `contact.py`
+### 3. Contact kernel J (`contact.py`)
 
 ```python
 from polymer_workflow import estimate_contact_matrix
@@ -95,53 +97,53 @@ J = estimate_contact_matrix(backbone, library, site_pairs,
                             contact_radius=0.55, n_trials=256, rng=rng)
 ```
 
-对每个位点对`(i,j)`、每个根构象n，独立抽`n_trials`对随机旋转的侧链，估计
+For every site pair `(i,j)` and backbone conformer n, draw `n_trials` random rotated side-chain pairs independently and estimate
 
 \[
 J_{p,n}=\Pr\!\left(\left\|\tfrac12(r_{i,L-1}+r_{i,L-2})-\tfrac12(r_{j,L-1}+r_{j,L-2})\right\|\le r_c\right).
 \]
 
-接口约定：`site_pairs`是有序整数对列表（P个）；返回`J`形状`(P,N)`，float64，范围[0,1]。位点对0可约定为首桥，后续候选对由DAG的assignment指定，不是写死的。
+Interface: `site_pairs` is an ordered list of integer pairs (P entries); returns `J` of shape `(P,N)`, float64, values in [0,1]. Site pair 0 can be designated as the first bridge; later candidate pairs are specified by DAG assignments rather than hard-coded.
 
-### 4. 骨架排斥 q `repulsion.py`
+### 4. Scaffold repulsion q (`repulsion.py`)
 
 ```python
 from polymer_workflow import estimate_clearance_q
 out = estimate_clearance_q(backbone, library, site_pairs,
                           contact_radius=0.55, scaffold_radius=0.30,
                           n_trials=320, rng=rng)
-q = out["q"]             # (P,N), NaN = 本次未抽到contact
+q = out["q"]             # (P,N); NaN = no contact observed in this draw set
 ```
 
-一次试验：抽两链、旋转、平移；先判末端中点距离≤r_c为接触；只有接触的试验才检查**非锚点侧链珠(索引1..L−1)**与骨架原子的距离；检查允许的原子对由`clearance_mask`决定（`sequential_clearance_mask`是通用链式骨架的拓扑豁免例子：距锚点图步数+侧链珠步数≥4才检查）。q=通过数/接触数；**若n_contact=0则q=NaN**。有contact但全阻挡时q=0，这两个不同。
+One trial: draw two side chains, rotate and translate them; a trial is a contact if terminal midpoints are within r_c; only contact trials are checked for clashes between **non-anchor side-chain beads (indices 1..L−1)** and scaffold atoms. Which side-chain–scaffold atom pairs are checked is controlled by `clearance_mask` (`sequential_clearance_mask` is a generic sequential-chain topology exemption: check only if graph-step distance from the anchor plus side-chain bead step is ≥4). Then q = n_clear/n_contact. **If n_contact=0, q is NaN; this differs from contacts observed but all blocked (q=0).**
 
-生产替换点：把mask换成真实拓扑掩码、把scaffold_radius换成目标硬球半径、把n_trials换成T即可；NaN/0语义保持。
+To productionize: replace the mask with the real topology mask, set `scaffold_radius` to the target hard-sphere distance, and set `n_trials` to T. Preserve the NaN-vs-zero semantics.
 
-### 5. 贝叶斯权重和有效核 `bayes.py`
+### 5. Bayesian weights and effective kernel (`bayes.py`)
 
 ```python
 from polymer_workflow import effective_L, posterior_after_bridge, state_rates
-L = effective_L(J, q)                 # q有限→J*q；q=NaN→J（fallback1）
+L = effective_L(J, q)                 # finite q → J*q; q=NaN → J (fallback1)
 w, Z, ess = posterior_after_bridge(backbone.prior, L[0])
 ```
 
-- 首桥后验：`Z=prior @ L[0]`，`w_i=prior_i L[0]_i/Z`，`ESS=(Σw)^2/(w⋅w)`。
-- `effective_L`：`q`为NaN（没有抽到contact，不是q=0）时保持`L=J`；q=0时`L=0`。
-- `state_rates(state,prior,L)`：对每个状态，把每条assignment的已形成桥乘积`w=prior∏L_formed`求和成block/证据`Z_s`；对每个出边事件e、每个assignment的候选对c：
+- First-bridge posterior: `Z = prior @ L[0]`, `w_i = prior_i L[0]_i / Z`, `ESS = (Σw)^2/(w⋅w)`.
+- `effective_L`: if q is NaN (no contact sampled — not a measured q=0), keep `L=J`; if q=0, `L=0`.
+- `state_rates(state,prior,L)`: for a state, sum `w=prior∏L_formed` over all assignments to obtain the state block/evidence `Z_s`; for every outgoing event e and candidate set c in each assignment:
 
 \[
 \text{rate}_{s,e}=
 \frac{\sum_A\sum_n \text{prior}_n
 \prod_{p\in formed(A)} L_{p,n}
 \sum_{c\in candidates_e(A)}L_{c,n}}
-{\sum_A\sum_n \text{prior}_n\prod_{p\in formed(A)}L_{p,n}},
+{\sum_A\sum_n \text{prior}_n \prod_{p\in formed(A)}L_{p,n}},
 \qquad
 ESS_s=\frac{(\sum_n block_n)^2}{\sum_n block_n^2}.
 \]
 
-返回未归一化的事件率、ESS与证据`Z_s`；各事件的实际分支概率在`propagate`里按`rate/Σrates`给出。质量/量纲：prior、q、ESS无量纲；J、L、rates与Gauss/体积对应的概率同量纲；若用点接触密度作J则仅相对尺度可辨（本包默认J是概率）。
+Returns unnormalized event rates, ESS and evidence `Z_s`; actual branch probabilities are obtained in `propagate` as `rate/Σrates`. Units/conventions: prior, q and ESS are dimensionless; J, L and rates have the same dimension as a contact probability (or kernel); if a point-contact density is used as J, only relative scale is identifiable. By default J in this package is a probability.
 
-### 6. 臂级DAG传播 `dag.py`
+### 6. Arm-level DAG propagation (`dag.py`)
 
 ```python
 from polymer_workflow import Event, Assignment, State, ReactionDAG, propagate
@@ -155,12 +157,12 @@ dag = ReactionDAG(("closed", "extended"), [
 out = propagate(dag, backbone.prior, L, ess_cut=30.0)
 ```
 
-- `State.assignments`的每条`Assignment`：`formed`是已形成桥的site-pair索引；`candidates`是与`state.events`同长度、每个出边候选site-pair索引的tuple。
-- `State.terminal_mass_fractions`不为None时是终态，其质量向量乘以到达该态的概率累加到`categories`；否则按归一化事件率沿`Event.child`推进。
-- `ess_cut`：对多出边状态，若`ESS<ess_cut`把当前流量记入`unknown_probability`（质量守恒）；终态不受门控。`stalled_probability`是零总率/无出边的截留质量。
-- `mass_fractions`是0–1；要百分数乘100。状态/类别、候选对完全由调用方定义，不包含任何具体分子。
+- Each `Assignment` in `State.assignments`: `formed` is the tuple of already formed site-pair indices; `candidates` is a tuple with the same length as `state.events`, giving candidate site-pair indices per outgoing event.
+- If `State.terminal_mass_fractions` is not None the state is terminal: its mass vector is weighted by the probability reaching the state and accumulated into `categories`. Otherwise normalized event rates advance probability along `Event.child`.
+- `ess_cut`: for states with multiple outgoing events, if `ESS < ess_cut`, the probability current is recorded as `unknown_probability` (mass conserved); terminal states are not gated. `stalled_probability` is the remaining probability from zero-total-rate / no-outgoing-event states.
+- `mass_fractions` are 0–1; multiply by 100 for percentages. States/categories/candidate pairs are all defined by the caller; no molecule is embedded.
 
-### 7. 一键串联 `pipeline.py`
+### 7. One-call pipeline (`pipeline.py`)
 
 ```python
 out = run_pipeline(backbone, library, site_pairs, dag,
@@ -169,11 +171,11 @@ out = run_pipeline(backbone, library, site_pairs, dag,
                   seed=7101, first_pair_index=0, ess_cut=30.0)
 ```
 
-`run_pipeline`用`SeedSequence(seed).spawn(2)`给J与q两路独立随机流；返回`J,q,L,n_contact,n_clear,first_bridge_posterior,first_bridge_evidence,first_bridge_posterior_ESS`以及传播的`mass_fractions, unknown_probability, stalled_probability, ess_by_state, rates_by_state`。
+`run_pipeline` uses `SeedSequence(seed).spawn(2)` to give J and q independent random streams. It returns `J,q,L,n_contact,n_clear,first_bridge_posterior,first_bridge_evidence,first_bridge_posterior_ESS` and the propagation results `mass_fractions, unknown_probability, stalled_probability, ess_by_state, rates_by_state`.
 
-## 本包包含/不包含
+## Included / not included
 
-包含：阶段化函数、数据约定、带明确数学意义的采样/贝叶斯/DAG实现、玩具端到端例子和6个单元测试。  
-不包含：真实分子化学、化学力场参数、真实SAW自由链的生产级生成器/原子坐标、预计算4D twist-average表、真实多臂位点对称群/assignments枚举、拟合到实验产率或本项目的具体数值。这些都属于“领域参数/数据”，不是主流程骨架。
+Included: staged functions, array conventions, implementations of sampling / Bayesian reweighting / DAG propagation with explicit mathematics, an end-to-end toy example and 6 unit tests.  
+Not included: real molecular chemistry, chemical force-field parameters, production-scale atomistic / SAW free-chain generators, a precomputed orientation-averaged 4D J table, the full symmetry group / assignment enumeration of a real multi-arm network, or any fit or numeric result of a particular production project. Those are domain parameters/data, not the workflow itself.
 
-需要换成生产规模时，建议只替换三处：①后验骨架profiles/proposal采样器；②侧链局部库与取向；③J/q估计器（可用预计算插值表或高统计T）。`BackboneEnsemble`、`SidechainLibrary`、`(P,N)`数组约定，以及`bayes.py`/`dag.py`的传播公式保持不变。
+For production scale, only three substitutions are normally needed: (i) the backbone proposal/density profiles; (ii) the side-chain local library and orientations; (iii) the J/q estimators (precomputed interpolation table or high-statistics T). The `BackboneEnsemble` and `SidechainLibrary` interfaces, the `(P,N)` array convention, and the Bayesian/DAG propagation formulas remain unchanged.
